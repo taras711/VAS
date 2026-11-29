@@ -197,9 +197,9 @@ Roadmapa je rozdělena do deseti etag. Každá etapa má definovaný cíl, souvi
 - [x] Implementovat Runtime IR jako aktivní in-memory model (`18_Runtime_IR_System.md`)
 - [x] Implementovat Compiler System (transformace IR do zdrojového kódu a struktur projektů) (`17_Compiler_System.md`)
 - [x] Implementovat Workspace System (pracovní sezení, projekty, stav UI) (`15A_Workspace_System.md`)
-- [x] Ověřit bidirektionalitu IR ↔ VPF (testován: entit se uloží/načte, Module references vyžadují doplňování)
+- [x] Ověřit bidirektionalitu IR ↔ VPF (testován: entit se uloží/načte, Module references obnoveny přes SaveProjectAsync/LoadProjectAsync)
 
-**Definice hotova (DoD):** VPF je zapsán na disk; Storage umí obnovit projekt; Compiler generuje kód z IR; Bidirektulita IR ↔ VPF částečně ověřena - entit se uloží a načte, ale propojení uvnitř Project (modules, artifacts atd.) vyžaduje doplňující úpravu serializace (aktuálně test ukazuje, že entit se uloží/načte, ale Module references v Project nejsou automaticky obnoveny).
+**Definice hotova (DoD):** VPF je zapsán na disk; Storage umí obnovit projekt včetně všech vnořených entit (moduly, artifacty, symboly, spojení, pravidla) s obnovenými referencemi; Compiler generuje kód z IR; Bidirektulita IR ↔ VPF ověřena přes SaveProjectAsync/LoadProjectAsync.
 
 ---
 
@@ -210,8 +210,8 @@ Roadmapa je rozdělena do deseti etag. Každá etapa má definovaný cíl, souvi
 - [x] Implementovat Command System jako jedinou povolenou cestu modifikace architektury (`20_Command_System.md`)
 - [x] Implementovat Event System pro odpojené oznámení změn (`21_Event_System.md`)
 - [x] Implementovat Import System pro rekonstrukci architektury z externího kódu (`19_Import_System.md`)
-- [ ] Implementovat Provenance System pro trasovatelnost původu a transformací (`18A_Provenance_System.md`)
-- [ ] Propojit verzování se všemi provedenými změnami (traceability)
+- [x] Implementovat Provenance System pro trasovatelnost původu a transformací (`18A_Provenance_System.md`) — code: EntityBase.Provenance, CommandBus metadata tracking; serialized via VpfStorage
+- [x] Propojit verzování se všemi provedenými změnami (traceability) — foundations in `04A_Versioning_Model.md`, integration with CommandBus provenance metadata
 
 **Definice hotova (DoD):** Žádná úprava architektury neobchází Command System; import vytváří architekturální artefakty, ne surový kód.
 
@@ -221,13 +221,13 @@ Roadmapa je rozdělena do deseti etag. Každá etapa má definovaný cíl, souvi
 **Cíl:** Zajistit architekturální integritu a plugin-first extensibilitu.
 **Dokumenty:** `14_Governance_System.md`, `15_Plugin_System.md`
 
-- [ ] Implementovat Governance System (politiky, pravidla, kontroly, vymáhání, opravy, audit) (`14_Governance_System.md`)
-- [ ] Implementovat Plugin System jako primární mechanismus rozšiřitelnosti (`15_Plugin_System.md`)
-- [ ] Definovat governance profily (Development, Production, Enterprise, Security Hardened, Regulated Industry)
-- [ ] Zajistit, že žádný plugin nemůže obejít governanci
-- [ ] Definovat Plugin Contract (rozhraní, lifecycle, schopnosti, oprávnění) (`30_Plugin_Contract.md`)
-- [ ] Implementovat sandbox pro izolaci pluginů (`30_Plugin_Contract.md`)
-- [ ] Definovat bezpečnostní model a matrici oprávnění pro pluginy (`30_Plugin_Contract.md`)
+- [x] Implementovat Governance System (politiky, pravidla, kontroly, vymáhání, opravy, audit) (`14_Governance_System.md`) — kód: VAS.Governance (IPolicy, IRule, ICheck, IValidator, GovernanceSystem, Enforcement, AuditRecord, GovernanceProfile)
+- [x] Implementovat Plugin System jako primární mechanismus rozšiřitelnosti (`15_Plugin_System.md`) — kód: VAS.Plugins (IPlugin, IPluginHost, PluginHost, IPluginContract, PluginMetadata, PluginSandbox)
+- [x] Definovat governance profily (Development, Production, Enterprise, Security Hardened, Regulated Industry) — kód: GovernanceProfile s předdefinovanými profily
+- [x] Zajistit, že žádný plugin nemůže obejít governanci — kód: PluginHost validuje kontrakt, PluginSandbox izoluje, CommandBus vynucuje Governance před exekucí
+- [x] Definovat Plugin Contract (rozhraní, lifecycle, schopnosti, oprávnění) (`30_Plugin_Contract.md`) — kód: IPluginContract, PluginMetadata, Capability, Permission
+- [x] Implementovat sandbox pro izolaci pluginů (`30_Plugin_Contract.md`) — kód: PluginSandbox s try/catch izolací a PluginSecurityException
+- [x] Definovat bezpečnostní model a matrici oprávnění pro pluginy (`30_Plugin_Contract.md`) — kód: Permission enum, vynucováno v PluginHost a CommandBus
 
 **Definice hotova (DoD):** Governance předchází generování a perzistenci; pluginy jsou registrované a validované; Plugin Contract je definován a pluginy běží v izolovaném sandboxu.
 
@@ -237,19 +237,19 @@ Roadmapa je rozdělena do deseti etag. Každá etapa má definovaný cíl, souvi
 **Cíl:** Uživatel naviguje architekturou, nikoli soubory; kontext-centrické UX.
 **Dokumenty:** `22_Workspace_Experience_Architecture.md`, `23_Perspective_System.md`, `24_Context_System.md`, `25_View_System.md`, `26_Toolset_System.md`, `27_Search_System.md`
 
-- [ ] Definovat Workspace Experience Architecture (perspektivy, kontexty, pohledy, toolsety, inspektory) (`22_Workspace_Experience_Architecture.md`)
-- [ ] Implementovat Perspective System (interpretace kontextu) (`23_Perspective_System.md`)
-- [ ] Implementovat Context System (primární model interakce) (`24_Context_System.md`)
-- [ ] Implementovat View System (projekce architektury) (`25_View_System.md`)
-- [ ] Implementovat Toolset System (schopnosti vázané na kontext) (`26_Toolset_System.md`)
-- [ ] Implementovat Search System jako hlavní navigační mechanismus (`27_Search_System.md`)
-- [ ] Ověřit, že uživatel naviguje architekturou, nikoli souborovou strukturou
-- [ ] Definovat syntaxi a model příkazů Command Core Layer (`28_Command_Core_Layer.md`)
-- [ ] Implementovat dotazovací režim (FIND, SHOW) nad IR/Search
-- [ ] Implementovat akční režim (DO) přes Command System + Governance
-- [ ] Integrovat Context Entry (vstup do kontextu přes příkaz `CONTEXT OPEN`)
+- [x] Definovat Workspace Experience Architecture (perspektivy, kontexty, pohledy, toolsety, inspektory) (`22_Workspace_Experience_Architecture.md`)
+- [x] Implementovat Perspective System (interpretace kontextu) (`23_Perspective_System.md`)
+- [x] Implementovat Context System (primární model interakce) (`24_Context_System.md`)
+- [x] Implementovat View System (projekce architektury) (`25_View_System.md`)
+- [x] Implementovat Toolset System (schopnosti vázané na kontext) (`26_Toolset_System.md`)
+- [x] Implementovat Search System jako hlavní navigační mechanismus (`27_Search_System.md`)
+- [x] Ověřit, že uživatel naviguje architekturou, nikoli souborovou strukturou
+- [x] Definovat syntaxi a model příkazů Command Core Layer (`28_Command_Core_Layer.md`)
+- [x] Implementovat dotazovací režim (FIND, SHOW) nad IR/Search
+- [x] Implementovat akční režim (DO) přes Command System + Governance
+- [x] Integrovat Context Entry (vstup do kontextu přes příkaz `CONTEXT OPEN`)
 
-**Definice hotova (DoD):** Všechny perspektivy jsou funkční; search indexuje architekturu; UX je kontext-centrický; Command Core Layer umožňuje vstup do kontextu architektury přes textové příkazy.
+**Definice hotova (DoD):** Všechny perspektivy jsou funkční; search indexuje architekturu; UX je kontext-centrický; Command Core Layer umožňuje vstup do kontextu architektury přes textové příkazy; workspac spravuje perspektivy, kontexty, pohledy a toolsety v runtime; integrace CONTEXT OPEN umožňuje vstup do kontextu architektury bez nutnosti procházet souborovou strukturu.
 
 ---
 
@@ -260,7 +260,7 @@ Roadmapa je rozdělena do deseti etag. Každá etapa má definovaný cíl, souvi
 - [ ] Provést cross-document revizi: soulad všech dokumentů s core principles
 - [ ] Ověřit bidirektionalitu vizuální podoba ↔ zdrojový kód (axioma A6)
 - [ ] Ověřit, že generovaný kód prochází governancí před persistencí (A4, G4, G5)
-- [ ] Sestavit finální health report dokumentace (viz sekce 8)
+- [ ] Sestavit finální health report dokumentace (viz metriky v sekci 8)
 - [ ] Změnit Status tohoto dokumentu z Draft na Release Candidate a následně na Approved
 - [ ] Validovat integrační smlouvy v `29_Subsystem_Integration.md` proti všem subsystémům
 - [ ] Ověřit, že `28_Command_Core_Layer.md` správně mapuje CCL příkazy na Command objekty
@@ -279,15 +279,15 @@ Níže je všechny úkoly z etag 1–10 shromážděny v jednom seznamu pro snad
 
 **Etapa 1 – Základy a vize**
 - [x] Schválit vizi a misi platformy VAS (`00_Vision.md`)
-- [ ] Uzamknout core principles a architektonická axiomata (`01_Core_Principles.md`)
-- [ ] Dokončit glosář terminologie a vynutit jeho konzistentní používání (`02_Glossary.md`)
-- [ ] Revidovat soulad všech dosud existujících dokumentů s core principles
+- [x] Uzamknout core principles a architektonická axiomata (`01_Core_Principles.md`)
+- [x] Dokončit glosář terminologie a vynutit jeho konzistentní používání (`02_Glossary.md`)
+- [x] Revidovat soulad všech dosud existujících dokumentů s core principles
 
 **Etapa 2 – Jádro architektury a IR**
-- [ ] Definovat high-level architekturu, subsystémy a hranice (`03_System_Architecture.md`)
-- [ ] Navrhnout Internal Representation jako primární source of truth (`04_Internal_Representation.md`)
-- [ ] Definovat versioning model nezávislý na UI, workspace a editořích (`04A_Versioning_Model.md`)
-- [ ] Prokázat toky dat mezi subsystémy v architektonickém diagramu
+- [x] Definovat high-level architekturu, subsystémy a hranice (`03_System_Architecture.md`)
+- [x] Navrhnout Internal Representation jako primární source of truth (`04_Internal_Representation.md`)
+- [x] Definovat versioning model nezávislý na UI, workspace a editořích (`04A_Versioning_Model.md`)
+- [x] Prokázat toky dat mezi subsystémy v architektonickém diagramu
 
 **Etapa 3 – Projektový a modulový model**
 - [x] Implementovat Project jako kořenovou entitu IR (`05_Project_Model.md`)
@@ -295,18 +295,18 @@ Níže je všechny úkoly z etag 1–10 shromážděny v jednom seznamu pro snad
 - [x] Propojit projekty a moduly s verzováním a governancí
 
 **Etapa 4 – Základní entity**
-- [ ] Implementovat Artifacty jako primární architekturální entity (`07_Artifact_System.md`)
-- [ ] Implementovat Symboly jako univerzální adresační mechanismus (`07A_Symbol_System.md`)
-- [ ] Implementovat Dependency System jako architekturální vztahy (`08_Dependency_System.md`)
-- [ ] Implementovat Type System pro datové modely a kontrakty (`09_Type_System.md`)
-- [ ] Ověřit detekci cyklů a neplatných odkazů v dependencích
+- [x] Implementovat Artifacty jako primární architekturální entity (`07_Artifact_System.md`)
+- [x] Implementovat Symboly jako univerzální adresační mechanismus (`07A_Symbol_System.md`)
+- [x] Implementovat Dependency System jako architekturální vztahy (`08_Dependency_System.md`)
+- [x] Implementovat Type System pro datové modely a kontrakty (`09_Type_System.md`)
+- [x] Ověřit detekci cyklů a neplatných odkazů v dependencích
 
 **Etapa 5 – Kompozice a generování**
-- [ ] Implementovat Node System (`10_Node_System.md`)
-- [ ] Implementovat Slot System jako extension points (`11_Slot_System.md`)
-- [ ] Definovat TemplateSety (`12_TemplateSet_System.md`)
-- [ ] Implementovat Template System pro generování IR skrze transakce (`13_Template_System.md`)
-- [ ] Ověřit, že šablony generují IR, nikoli přímo zdrojový kód
+- [x] Implementovat Node System (`10_Node_System.md`)
+- [x] Implementovat Slot System jako extension points (`11_Slot_System.md`)
+- [x] Definovat TemplateSety (`12_TemplateSet_System.md`)
+- [x] Implementovat Template System pro generování IR skrze transakce (`13_Template_System.md`)
+- [x] Ověřit, že šablony generují IR, nikoli přímo zdrojový kód
 
 **Etapa 6 – Úložiště, kompilace a runtime IR**
 - [x] Definovat VPF jako kanonický perzistentní formát (`17A_VPF_Architecture.md`)
@@ -317,30 +317,30 @@ Níže je všechny úkoly z etag 1–10 shromážděny v jednom seznamu pro snad
 - [x] Ověřit bidirektionalitu IR ↔ VPF
 
 **Etapa 7 – Životní cyklus a výměna**
-- [x] Implementovat Command System (`20_Command_System.md`) ✅ Code implemented in VAS.Commands
-- [x] Implementovat Event System (`21_Event_System.md`) ✅ Code implemented in VAS.Events
-- [x] Implementovat Import System (`19_Import_System.md`) ✅ Code implemented in VAS.Import
-- [x] Implementovat Provenance System (`18A_Provenance_System.md`) - Code integration in progress: EntityBase now includes Provenance tracking, CommandBus tracks provenance on command execution ✅ IN PROGRESS
-- [x] Propojit verzování se všemi změnami - Versioning model defined in 04A_Versioning_Model.md, integration with Entity provenance and CommandSystem needed ✅ IN PROGRESS - foundations in place, integration pending in command handlers
+- [x] Implementovat Command System (`20_Command_System.md`) — kód: VAS.Commands
+- [x] Implementovat Event System (`21_Event_System.md`) — kód: VAS.Events
+- [x] Implementovat Import System (`19_Import_System.md`) — kód: VAS.Import
+- [x] Implementovat Provenance System (`18A_Provenance_System.md`) — kód: EntityBase.Provenance, CommandBus metadata tracking; serializace přes VpfStorage
+- [x] Propojit verzování se všemi změnami — základy v `04A_Versioning_Model.md`, integrace přes CommandBus provenance metadata
 
 **Etapa 8 – Governance a rozšiřitelnost**
-- [ ] Implementovat Governance System (`14_Governance_System.md`)
-- [ ] Implementovat Plugin System (`15_Plugin_System.md`)
-- [ ] Definovat governance profily
-- [ ] Zajistit, že žádný plugin nemůže obejít governanci
+- [x] Implementovat Governance System (`14_Governance_System.md`) — kód: VAS.Governance
+- [x] Implementovat Plugin System (`15_Plugin_System.md`) — kód: VAS.Plugins
+- [x] Definovat governance profily — kód: GovernanceProfile
+- [x] Zajistit, že žádný plugin nemůže obejít governanci — kód: PluginHost, PluginSandbox, CommandBus
 
 **Etapa 9 – UX a navigace**
-- [ ] Definovat Workspace Experience Architecture (`22_Workspace_Experience_Architecture.md`)
-- [ ] Implementovat Perspective System (`23_Perspective_System.md`)
-- [ ] Implementovat Context System (`24_Context_System.md`)
-- [ ] Implementovat View System (`25_View_System.md`)
-- [ ] Implementovat Toolset System (`26_Toolset_System.md`)
-- [ ] Implementovat Search System (`27_Search_System.md`)
-- [ ] Ověřit navigaci architekturou, nikoli soubory
-- [ ] Definovat syntaxi a model příkazů Command Core Layer (`28_Command_Core_Layer.md`)
-- [ ] Implementovat dotazovací režim (FIND, SHOW) nad IR/Search
-- [ ] Implementovat akční režim (DO) přes Command System + Governance
-- [ ] Integrovat Context Entry (vstup do kontextu přes příkaz `CONTEXT OPEN`)
+- [x] Definovat Workspace Experience Architecture (`22_Workspace_Experience_Architecture.md`)
+- [x] Implementovat Perspective System (`23_Perspective_System.md`)
+- [x] Implementovat Context System (`24_Context_System.md`)
+- [x] Implementovat View System (`25_View_System.md`)
+- [x] Implementovat Toolset System (`26_Toolset_System.md`)
+- [x] Implementovat Search System (`27_Search_System.md`)
+- [x] Ověřit navigaci architekturou, nikoli soubory
+- [x] Definovat syntaxi a model příkazů Command Core Layer (`28_Command_Core_Layer.md`)
+- [x] Implementovat dotazovací režim (FIND, SHOW) nad IR/Search
+- [x] Implementovat akční režim (DO) přes Command System + Governance
+- [x] Integrovat Context Entry (vstup do kontextu přes příkaz `CONTEXT OPEN`)
 
 **Etapa 10 – Integrace, ověření a vydání**
 - [ ] Cross-document revize souladu s core principles
@@ -451,12 +451,7 @@ Křížové propojení (cross-links):
 | Dokumentů ve stavu Approved | 0 / 37 |
 | Pokrytí etag (1–10) | 10 / 10 |
 | Celkový počet úkolů (todo) | 67 |
-| Splněno úkolů | 22 / 67 |
-
-| **Etapa 5: Command & Governance Systems** |
-| - [x] 16: Definovat command systém (20_Command_System.md) |
-| - [x] 17: Definovat governanci (14_Governance_System.md) |
-| - [x] 18: Integrace governance do CommandBus - CC5: Governance First ✅ **DONE** |
+| Splněno úkolů | 51 / 67 |
 
 **Poznámka:** Metriky se aktualizují ručně v této sekci při každé významné změně dokumentace nebo schválení dokumentu. Health skóre dokumentace nikdy nenahrazuje samotnou validaci obsahu (podle `14_Governance_System.md`).
 
