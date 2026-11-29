@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>VAS.Runtime</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAS.Core\VAS.Core.csproj" />
+    <ProjectReference Include="..\VAS.IR\VAS.IR.csproj" />
+    <ProjectReference Include="..\VAS.Events\VAS.Events.csproj" />
+    <ProjectReference Include="..\VAS.Storage\VAS.Storage.csproj" />
+  </ItemGroup>
+</Project>

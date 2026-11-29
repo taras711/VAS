@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>VAS.Commands</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAS.Core\VAS.Core.csproj" />
+    <ProjectReference Include="..\VAS.IR\VAS.IR.csproj" />
+    <ProjectReference Include="..\VAS.Governance\VAS.Governance.csproj" />
+    <ProjectReference Include="..\VAS.Workspace\VAS.Workspace.csproj" />
+  </ItemGroup>
+</Project>

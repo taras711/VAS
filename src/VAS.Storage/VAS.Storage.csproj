@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>VAS.Storage</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\VAS.Core\VAS.Core.csproj" />
+    <ProjectReference Include="..\VAS.IR\VAS.IR.csproj" />
+  </ItemGroup>
+</Project>
