@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\src\VAS.Core\VAS.Core.csproj" />
+    <ProjectReference Include="..\src\VAS.IR\VAS.IR.csproj" />
+    <ProjectReference Include="..\src\VAS.Workspace\VAS.Workspace.csproj" />
+    <ProjectReference Include="..\src\VAS.Search\VAS.Search.csproj" />
+    <ProjectReference Include="..\src\VAS.Runtime\VAS.Runtime.csproj" />
+    <ProjectReference Include="..\src\VAS.Events\VAS.Events.csproj" />
+    <ProjectReference Include="..\src\VAS.Core\VAS.Core.csproj" />
+  </ItemGroup>
+
+</Project>

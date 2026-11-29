@@ -16,6 +16,8 @@ internal class TestWorkspace : IWorkspace
 
     public IView? ActiveView { get; set; }
     public void OpenProject(Project project) { CurrentProject = project; }
+
+    public ContextManager ContextManager { get; } = new ContextManager();
 }
 
 public class CommandBusTests

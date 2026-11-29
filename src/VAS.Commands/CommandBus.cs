@@ -17,11 +17,13 @@ public sealed class CommandBus : ICommandBus
     private readonly Dictionary<Type, object> _handlers = new();
     private readonly IRuleEngine _ruleEngine;
     private readonly IWorkspace _workspace;
+    private readonly IGovernanceSystem _governance;
 
-    public CommandBus(IRuleEngine ruleEngine, IWorkspace workspace)
+    public CommandBus(IRuleEngine ruleEngine, IWorkspace workspace, IGovernanceSystem? governance = null)
     {
         _ruleEngine = ruleEngine;
         _workspace = workspace;
+        _governance = governance ?? new GovernanceSystem(ruleEngine);
     }
 
     public void RegisterHandler<TCommand>(ICommandHandler<TCommand> handler) where TCommand : Command
@@ -89,19 +91,17 @@ public sealed class CommandBus : ICommandBus
             return;
         }
 
-        // Collect governance rules that apply to the current project context
-        var rules = new List<IRule>
-        {
-            new NoCircularDependenciesRule(),
-            new NamingConventionRule(),
-            new NoUiToInfrastructureRule()
-        };
-
-        var result = await _ruleEngine.EvaluateAsync(rules, currentProject, ct);
+        // Vyhodnotí se přes IGovernanceSystem místo hardcoded pravidel
+        var result = await _governance.EvaluateAsync(currentProject, ct: ct);
 
         if (!result.IsSuccess)
         {
-            throw new InvalidOperationException($"Governance validation failed: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            var action = _governance.Enforce(result, _governance.GetActiveProfile()?.EnforcementMode ?? EnforcementMode.Passive);
+            if (action == EnforcementAction.Block)
+            {
+                throw new InvalidOperationException($"Governance validation failed: {string.Join("; ", result.Errors.Select(e => e.Message))}");
+            }
+            // V pasivním/interaktivním režimu se varuje, ale neblokuje (prozatím pouze protokolováno přes audit v GovernanceSystemu)
         }
     }
 }

@@ -34,8 +34,8 @@ public class RoundtripTests
             await storage.SaveVpfAsync(default);
 
             // Assert - Verify files were created at storage level
-            // Each entity type gets its own directory with .json files
-            var projectDir = Path.Combine(AppContext.BaseDirectory, "storage", "Project");
+            // Each entity type gets its own directory with .json files (relative to VPF file path)
+            var projectDir = Path.Combine(tempDir, "storage", "Project");
             Assert.True(Directory.Exists(projectDir));
 
             // Act - Load project back from VPF storage
@@ -67,6 +67,63 @@ public class RoundtripTests
         finally
         {
             // Cleanup - Delete test VPF file and directory
+            if (Directory.Exists(tempDir))
+                Directory.Delete(tempDir, true);
+        }
+    }
+
+    /// <summary>
+    /// Verifies that a complete project graph (Project + Module + Artifact) can be saved
+    /// and loaded through SaveProjectAsync/LoadProjectAsync with all Module references restored.
+    /// This addresses the known limitation documented in 000_Orchestrator.md Etapa 6.
+    /// </summary>
+    [Fact]
+    public async Task Project_ShouldRoundtripWithModuleReferences_ThroughSaveProjectAsync()
+    {
+        // Arrange - Create a project with module and artifact
+        var project = new Project(EntityId.New(), "TestProject");
+        var module = new Module(EntityId.New(), "CoreModule");
+        var artifact = new Artifact(EntityId.New(), "UserService");
+        module.Artifacts.Add(artifact);
+        project.Modules.Add(module);
+        project.Artifacts.Add(artifact);
+
+        // Act - Save entire project graph via SaveProjectAsync
+        var tempDir = Path.Combine(Path.GetTempPath(), $"vas_test3_{Guid.NewGuid():N}");
+        Directory.CreateDirectory(tempDir);
+        var vpfPath = Path.Combine(tempDir, "test_vpf3.json");
+        try
+        {
+            var storage = new VpfStorage(vpfPath);
+            await storage.SaveProjectAsync(project, default);
+            await storage.SaveVpfAsync(default);
+
+            // Act - Load entire project graph via LoadProjectAsync
+            var loadedProject = await storage.LoadProjectAsync(project.Id.Value, default);
+
+            // Assert - Project loads with correct identity
+            Assert.NotNull(loadedProject);
+            Assert.Equal(project.Id, loadedProject.Id);
+            Assert.Equal(project.Name, loadedProject.Name);
+
+            // Assert - Module references are restored (this was the known limitation)
+            Assert.Single(loadedProject.Modules);
+            var loadedModule = loadedProject.Modules[0];
+            Assert.Equal(module.Id, loadedModule.Id);
+            Assert.Equal(module.Name, loadedModule.Name);
+
+            // Assert - Artifact inside module is restored
+            Assert.Single(loadedModule.Artifacts);
+            var loadedArtifact = loadedModule.Artifacts[0];
+            Assert.Equal(artifact.Id, loadedArtifact.Id);
+            Assert.Equal(artifact.Name, loadedArtifact.Name);
+
+            // Assert - Project-level artifact is also restored
+            Assert.Single(loadedProject.Artifacts);
+            Assert.Equal(artifact.Id, loadedProject.Artifacts[0].Id);
+        }
+        finally
+        {
             if (Directory.Exists(tempDir))
                 Directory.Delete(tempDir, true);
         }

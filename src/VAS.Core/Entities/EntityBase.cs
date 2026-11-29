@@ -8,15 +8,15 @@ namespace VAS.Core.Entities;
 /// </summary>
 public abstract class EntityBase : IEntity
 {
-    public EntityId Id { get; protected set; }
-    public DateTimeOffset CreatedAt { get; protected set; }
-    public DateTimeOffset? ModifiedAt { get; protected set; }
+    public EntityId Id { get; set; }
+    public DateTimeOffset CreatedAt { get; set; }
+    public DateTimeOffset? ModifiedAt { get; set; }
 
     /// <summary>
     /// Provenance informace o původu entity.
     /// Každá entita může obsahovat Provenance Records pro traceability.
     /// </summary>
-    public List<ProvenanceRecord> Provenance { get; protected set; } = new();
+    public List<ProvenanceRecord> Provenance { get; set; } = new();
 
     protected EntityBase(EntityId id)
     {
